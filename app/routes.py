@@ -40,8 +40,6 @@ def books():
         title = request.form["title"].strip()
         author = request.form["author"].strip()
         genre = request.form["genre"].strip()
-
-        # Validation
         if not title:
             flash("Title cannot be empty.", "warning")
             return redirect(url_for("main.books"))
@@ -197,8 +195,9 @@ def reject_borrow(borrow_id):
 @login_required
 @role_required("admin")
 def borrow_history():
-    borrowed_books = BorrowedBook.query.filter(BorrowedBook.status.in_(["borrowed", "returned"])).all()
+    borrowed_books = BorrowedBook.query.all()
     return render_template("borrow_history.html", borrowed_books=borrowed_books)
+
 
 
 @bp.route("/mark_returned/<int:borrow_id>")

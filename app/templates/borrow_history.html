@@ -1,60 +1,120 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="fw-bold">Borrowed Books History</h1>
-    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
-</div>
+<style>
+  .history-wrapper {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 6px 20px rgba(255, 105, 180, 0.15);
+    margin-top: 20px;
+  }
 
-{% if borrowed_books %}
-<div class="table-responsive">
-  <table class="table table-striped">
-    <thead>
-      <tr>
-        <th>User</th>
-        <th>Book</th>
-        <th>Author</th>
-        <th>Genre</th>
-        <th>Borrowed On</th>
-        <th>Status</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for b in borrowed_books %}
-      <tr>
-        <td>{{ b.user.email }}</td>
-        <td>{{ b.book.title }}</td>
-        <td>{{ b.book.author }}</td>
-        <td>{{ b.book.genre }}</td>
-        <td>{{ b.borrowed_on.strftime('%Y-%m-%d') }}</td>
-        <td>
-          {% if b.status == 'pending' %}
-            <span class="badge bg-warning text-dark">Pending</span>
-          {% elif b.status == 'borrowed' %}
-            <span class="badge bg-primary">Borrowed</span>
-          {% elif b.status == 'rejected' %}
-            <span class="badge bg-danger">Rejected</span>
-          {% elif b.status == 'returned' %}
-            <span class="badge bg-success">Returned</span>
-          {% endif %}
-        </td>
-        <td>
-          {% if b.status == 'pending' %}
-            <a href="{{ url_for('main.approve_borrow', borrow_id=b.id) }}" class="btn btn-sm btn-success">Approve</a>
-            <a href="{{ url_for('main.reject_borrow', borrow_id=b.id) }}" class="btn btn-sm btn-danger">Reject</a>
-          {% elif b.status == 'borrowed' %}
-            <a href="{{ url_for('main.mark_returned', borrow_id=b.id) }}" class="btn btn-sm btn-success">Mark Returned</a>
-          {% else %}
-            <span class="text-muted">-</span>
-          {% endif %}
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  .history-table thead {
+    background: linear-gradient(135deg, #ff69b4, #ff85c1);
+    color: white;
+  }
+
+  .history-table th, .history-table td {
+    vertical-align: middle;
+  }
+
+  .history-table tbody tr:hover {
+    background-color: #ffe4f1;
+  }
+
+  .badge-status {
+    font-size: 0.9em;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 12px;
+    color: white;
+  }
+
+  .badge-pending { background: #ffc107; color: #212529; } /* warning */
+  .badge-borrowed { background: #ff69b4; } /* pink */
+  .badge-rejected { background: #dc3545; } /* red */
+  .badge-returned { background: #28a745; } /* green */
+  .badge-none { background: #6c757d; } /* gray */
+
+  .btn-sm {
+    border-radius: 50px;
+    font-weight: 500;
+    padding: 4px 12px;
+  }
+
+  .btn-approve { background: #ff69b4; color: white; border: none; }
+  .btn-approve:hover { background: #ff85c1; }
+  .btn-reject { background: #e7549a; color: white; border: none; }
+  .btn-reject:hover { background: #ff69b4; }
+  .btn-return { background: #ff85c1; color: white; border: none; }
+  .btn-return:hover { background: #ff69b4; }
+
+  .page-header {
+    margin-bottom: 25px;
+  }
+</style>
+
+<div class="history-wrapper">
+
+  <div class="d-flex justify-content-between align-items-center page-header">
+    <h2 class="fw-bold">Borrowed Books History</h2>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+
+  {% if borrowed_books %}
+  <div class="table-responsive">
+    <table class="table table-striped history-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Book</th>
+          <th>Author</th>
+          <th>Genre</th>
+          <th>Borrowed On</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in borrowed_books %}
+        <tr>
+          <td>{{ b.user.email }}</td>
+          <td>{{ b.book.title }}</td>
+          <td>{{ b.book.author }}</td>
+          <td>{{ b.book.genre }}</td>
+          <td>{{ b.borrowed_on.strftime('%Y-%m-%d') }}</td>
+          <td>
+            {% if b.status == 'pending' %}
+              <span class="badge badge-status badge-pending">Pending</span>
+            {% elif b.status == 'borrowed' %}
+              <span class="badge badge-status badge-borrowed">Borrowed</span>
+            {% elif b.status == 'rejected' %}
+              <span class="badge badge-status badge-rejected">Rejected</span>
+            {% elif b.status == 'returned' %}
+              <span class="badge badge-status badge-returned">Returned</span>
+            {% else %}
+              <span class="badge badge-status badge-none">No Status</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if b.status == 'pending' %}
+              <a href="{{ url_for('main.approve_borrow', borrow_id=b.id) }}" class="btn btn-sm btn-approve">Approve</a>
+              <a href="{{ url_for('main.reject_borrow', borrow_id=b.id) }}" class="btn btn-sm btn-reject">Reject</a>
+            {% elif b.status == 'borrowed' %}
+              <a href="{{ url_for('main.mark_returned', borrow_id=b.id) }}" class="btn btn-sm btn-return">Mark Returned</a>
+            {% else %}
+              <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted text-center">No borrow requests or history yet.</p>
+  {% endif %}
+
 </div>
-{% else %}
-<p class="text-muted">No borrow requests or history yet.</p>
-{% endif %}
 {% endblock %}

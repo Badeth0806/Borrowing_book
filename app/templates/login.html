@@ -1,12 +1,77 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+  body {
+    background: linear-gradient(135deg, #ffe4f1, #ff69b4);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .login-card {
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    background: white;
+  }
+
+  .login-card-header {
+    background: linear-gradient(135deg, #ff69b4, #ff85c1);
+    color: white;
+    text-align: center;
+    padding: 25px;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  .login-card-body {
+    padding: 30px;
+  }
+
+  .form-control:focus {
+    border-color: #ff69b4;
+    box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.25);
+  }
+
+  .btn-login {
+    background: linear-gradient(135deg, #ff69b4, #ff85c1);
+    border: none;
+    border-radius: 50px;
+    font-weight: bold;
+    padding: 10px;
+    transition: transform 0.2s;
+  }
+
+  .btn-login:hover {
+    transform: scale(1.05);
+  }
+
+  .forgot-password {
+    font-size: 14px;
+    text-align: right;
+    display: block;
+    color: #e7549a;
+    text-decoration: none;
+    margin-top: 5px;
+  }
+
+  .forgot-password:hover {
+    text-decoration: underline;
+  }
+
+</style>
+
 <div class="row justify-content-center">
     <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-
-                <h3 class="text-center mb-4">Login</h3>
+        <div class="login-card shadow-sm">
+            <div class="login-card-header">
+                Login
+            </div>
+            <div class="login-card-body">
 
                 <form method="POST">
 
@@ -32,10 +97,12 @@
                             required>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                    <button type="submit" class="btn btn-login w-100 mb-3">
                         Login
                     </button>
 
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                    
                 </form>
 
             </div>

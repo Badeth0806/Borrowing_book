@@ -1,31 +1,89 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="fw-bold">Welcome</h1>
+<style>
+  :root {
+    --pink-main: #ff69b4;
+    --pink-soft: #ffe4f1;
+    --pink-dark: #e7549a;
+  }
 
-    <a href="{{ url_for('auth.logout') }}" class="btn btn-danger">
-        Logout
-    </a>
-</div>
+  h1 {
+    color: var(--pink-dark);
+  }
 
-<p class="lead">You are now logged in as {{ session.role }}</p>
+  .lead {
+    color: #555;
+  }
 
-<div class="mt-4">
-    {% if session.role == 'admin' %}
-    <a href="{{ url_for('main.admin_area') }}" class="btn btn-warning me-2">
-        Admin Panel
-    </a>
-    <a href="{{ url_for('main.books') }}" class="btn btn-primary">
-        View My Book
-    </a>
-    <a href="{{ url_for('main.borrow_history') }}" class="btn btn-primary">
-        View Borrow History
-    </a>
-    {% else %}
-    <a href="{{ url_for('main.borrow_book') }}" class="btn btn-primary">
-        Borrow Books
-    </a>
-    {% endif %}
+  .dashboard-card {
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 6px 18px rgba(255, 105, 180, 0.25);
+  }
+
+  .btn-primary {
+    background-color: var(--pink-main);
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--pink-dark);
+  }
+
+  .btn-warning {
+    background-color: #ffb6d9;
+    border: none;
+    color: #000;
+  }
+
+  .btn-warning:hover {
+    background-color: #ff9fcc;
+  }
+
+  .btn-danger {
+    border-radius: 20px;
+  }
+
+  .dashboard-actions .btn {
+    margin-bottom: 10px;
+    border-radius: 25px;
+    padding: 10px 20px;
+  }
+</style>
+
+<div class="dashboard-card">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="fw-bold">Welcome</h1>
+
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-danger">
+          Logout
+      </a>
+  </div>
+
+  <p class="lead">
+    You are now logged in as <strong>{{ session.role }}</strong>
+  </p>
+
+  <div class="mt-4 dashboard-actions">
+      {% if session.role == 'admin' %}
+      <a href="{{ url_for('main.admin_area') }}" class="btn btn-warning me-2">
+          Admin Panel
+      </a>
+      <a href="{{ url_for('main.books') }}" class="btn btn-primary me-2">
+          View My Book
+      </a>
+      <a href="{{ url_for('main.borrow_history') }}" class="btn btn-primary">
+          View Borrow History
+      </a>
+      {% else %}
+      <a href="{{ url_for('main.borrow_book') }}" class="btn btn-primary">
+          Borrow Books
+      </a>
+      {% endif %}
+  </div>
+
 </div>
 {% endblock %}
