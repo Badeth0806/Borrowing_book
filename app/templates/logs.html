@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold">Borrow Requests</h1>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if borrow_requests %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Book</th>
+                <th>Author</th>
+                <th>Genre</th>
+                <th>Borrowed On</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in borrow_requests %}
+            <tr>
+                <td>{{ req.user.email }}</td>
+                <td>{{ req.book.title }}</td>
+                <td>{{ req.book.author }}</td>
+                <td>{{ req.book.genre }}</td>
+                <td>{{ req.borrowed_on.strftime('%Y-%m-%d') }}</td>
+                <td>
+                  {% if req.status == 'pending' %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% elif req.status == 'borrowed' %}
+                    <span class="badge bg-primary">Borrowed</span>
+                  {% elif req.status == 'returned' %}
+                    <span class="badge bg-success">Returned</span>
+                  {% elif req.status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% endif %}
+                </td>
+                <td>
+                    {% if req.status == 'pending' %}
+                    <a href="{{ url_for('main.approve_borrow', borrow_id=req.id) }}" class="btn btn-sm btn-success">Approve</a>
+                    <a href="{{ url_for('main.reject_borrow', borrow_id=req.id) }}" class="btn btn-sm btn-danger">Reject</a>
+                    {% else %}
+                    <span class="text-muted">No actions</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">No borrow requests yet.</p>
+{% endif %}
+{% endblock %}

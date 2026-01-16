@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold">Borrow Books</h1>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<!-- Flash messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!-- Borrow Book Form -->
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Select a Book to Borrow</h5>
+    <form method="POST" action="{{ url_for('main.borrow_book') }}">
+      <div class="mb-3">
+        <label for="book_id" class="form-label">Choose a Book</label>
+        <select name="book_id" id="book_id" class="form-select" required>
+          {% for book in books %}
+          <option value="{{ book.id }}">{{ book.title }} - {{ book.author }} ({{ book.genre }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Borrow Book</button>
+    </form>
+  </div>
+</div>
+
+<!-- User Borrowed Books Table -->
+{% if borrowed_books %}
+<h2>Your Borrowed Books</h2>
+<div class="table-responsive">
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Book</th>
+        <th>Author</th>
+        <th>Genre</th>
+        <th>Borrowed On</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in borrowed_books %}
+      <tr>
+        <td>{{ b.book.title }}</td>
+        <td>{{ b.book.author }}</td>
+        <td>{{ b.book.genre }}</td>
+        <td>{{ b.borrowed_on.strftime('%Y-%m-%d') }}</td>
+        <td>
+          {% if b.status == 'pending' %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% elif b.status == 'borrowed' %}
+            <span class="badge bg-primary">Borrowed</span>
+          {% elif b.status == 'rejected' %}
+            <span class="badge bg-danger">Rejected</span>
+          {% elif b.status == 'returned' %}
+            <span class="badge bg-success">Returned</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">You haven't borrowed any books yet.</p>
+{% endif %}
+{% endblock %}

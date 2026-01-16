@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold">Borrowed Books History</h1>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+{% if borrowed_books %}
+<div class="table-responsive">
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>Book</th>
+        <th>Author</th>
+        <th>Genre</th>
+        <th>Borrowed On</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in borrowed_books %}
+      <tr>
+        <td>{{ b.user.email }}</td>
+        <td>{{ b.book.title }}</td>
+        <td>{{ b.book.author }}</td>
+        <td>{{ b.book.genre }}</td>
+        <td>{{ b.borrowed_on.strftime('%Y-%m-%d') }}</td>
+        <td>
+          {% if b.status == 'pending' %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% elif b.status == 'borrowed' %}
+            <span class="badge bg-primary">Borrowed</span>
+          {% elif b.status == 'rejected' %}
+            <span class="badge bg-danger">Rejected</span>
+          {% elif b.status == 'returned' %}
+            <span class="badge bg-success">Returned</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if b.status == 'pending' %}
+            <a href="{{ url_for('main.approve_borrow', borrow_id=b.id) }}" class="btn btn-sm btn-success">Approve</a>
+            <a href="{{ url_for('main.reject_borrow', borrow_id=b.id) }}" class="btn btn-sm btn-danger">Reject</a>
+          {% elif b.status == 'borrowed' %}
+            <a href="{{ url_for('main.mark_returned', borrow_id=b.id) }}" class="btn btn-sm btn-success">Mark Returned</a>
+          {% else %}
+            <span class="text-muted">-</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">No borrow requests or history yet.</p>
+{% endif %}
+{% endblock %}

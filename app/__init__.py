@@ -23,6 +23,14 @@ def create_app():
             admin.set_password("AdminPass123")
             db.session.add(admin)
             db.session.commit()
+        if not User.query.filter_by(email="admin@site.com").first():
+            user = User(email="user@site.com", role="user")
+            admin.set_password("123")  # hashed password
+            db.session.add(admin)
+            db.session.commit()
+            print("User created successfully!")
+        else:
+            print("User already exists.")
 
     from .auth import bp as auth_bp
     from .routes import bp as main_bp
